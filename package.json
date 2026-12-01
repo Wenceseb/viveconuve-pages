@@ -23,7 +23,7 @@
     "check:distribution": "node scripts/social-browser-check.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "parse5": "8.0.1",
     "playwright": "1.64.1",
     "prettier": "3.9.10",
