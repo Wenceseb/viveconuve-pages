@@ -11,6 +11,7 @@ import { raceSheets } from './lib/race-sheets.mjs';
 import { buildSocialCard } from './lib/social-cards.mjs';
 import { stationDetails } from './lib/station-details.mjs';
 import { nodes, attr } from './lib/html.mjs';
+import { buildLabOffline } from './lib/lab-offline.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = resolve(root, 'dist');
 if (output !== join(root, 'dist')) throw new Error('Unsafe build output');
@@ -90,6 +91,18 @@ await writeFile(join(output, toolsUrl), toolsJs);
 // Version the complete module family together, including transitive imports.
 // A change in model/local must invalidate the entry points too.
 const featureNames = [
+  'pl-app.js',
+  'pl-engine.js',
+  'pl-zones.js',
+  'pl-settings.js',
+  'pl-import.js',
+  'pl-store.js',
+  'pl-reference.js',
+  'pl-dashboard.js',
+  'pl-splits.js',
+  'pl-extended.js',
+  'pl-extended-template.js',
+  'pl-style.css',
   'model.js',
   'local.js',
   'planner.js',
@@ -226,7 +239,7 @@ for (const page of pages) {
       page.permalink === '/index.html'
         ? `<link rel="stylesheet" href="${homeCssUrl}">`
         : page.permalink === '/performance-lab.html'
-          ? `<link rel="stylesheet" href="${featureUrls['lab.css']}"><script type="module" src="${featureUrls['lab-main.js']}"></script>`
+          ? `<link rel="stylesheet" href="${featureUrls['pl-style.css']}"><script type="module" src="${featureUrls['pl-app.js']}"></script>`
           : page.layout.includes('station-library')
             ? `<link rel="stylesheet" href="${libraryCssUrl}">${page.permalink === '/estaciones-hyrox.html' ? `<script defer src="${raceSheetUrl}"></script>` : ''}`
             : page.permalink === '/competiciones.html'
@@ -274,4 +287,5 @@ for (const page of pages) {
   optimizeDocumentImages(document, imageManifest);
   await writeFile(join(output, page.permalink), serialize(document) + '\n');
 }
+await buildLabOffline(output);
 console.log(`Built ${pages.length} pages in dist/`);

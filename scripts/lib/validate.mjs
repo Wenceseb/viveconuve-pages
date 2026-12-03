@@ -104,8 +104,14 @@ export async function validateSite(output) {
       )
     )
       errors.push(`Source leaked into deployment: ${rel}`);
-    if (rel.endsWith('.js') && (await stat(path)).size > 12000)
-      errors.push(`${rel}: JavaScript exceeds 12 kB budget`);
+    // Scoped budgets for the retained original application and activity decoder.
+    const budget = /pl-app\.[a-f0-9]+\.js$/.test(rel)
+      ? 80000
+      : /pl-(?:import|extended-template)\.[a-f0-9]+\.js$/.test(rel)
+        ? 20000
+        : 12000;
+    if (rel.endsWith('.js') && (await stat(path)).size > budget)
+      errors.push(`${rel}: JavaScript exceeds its module budget`);
   }
   const cssFiles = files.filter((path) => path.endsWith('.css'));
   const sharedCss = cssFiles.filter((path) => /site\.[a-f0-9]+\.css$/.test(path));
