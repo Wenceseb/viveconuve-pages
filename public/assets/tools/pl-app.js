@@ -5,6 +5,7 @@ import {
   cardiacProfile,
   setTestWork,
   clearTestWork,
+  work,
 } from './pl-reference.js';
 import { renderSplits } from './pl-splits.js';
 import { extended } from './pl-extended.js';
@@ -255,10 +256,17 @@ function profile() {
   on('#profile', 'submit', async (e) => {
     e.preventDefault();
     const p = formData(e.currentTarget);
+    if (p.kind === 'unknown' && p.max)
+      throw Error(
+        'Selecciona el origen de la FC máxima para conservar y utilizar el valor introducido.',
+      );
     if (p.kind !== 'unknown' && (!E.bpm(p.max) || (p.rest && +p.rest >= +p.max)))
       throw Error('Revisa la FC de referencia y la FC en reposo.');
     if (p.kind === 'unknown') p.max = '';
     await persist((s) => ({ ...s, profile: p }));
+    work.cardiacContext = 'manual';
+    work.rawHeart = {};
+    work.heart = null;
     theme();
     notify('Perfil guardado');
   });
@@ -271,6 +279,15 @@ function profile() {
     const data = parseBackup(await file.text());
     if (confirm('¿Reemplazar los datos locales con esta copia?')) {
       await persist(data);
+      work.original = null;
+      work.input = '';
+      work.source = '';
+      work.vo = null;
+      work.adjustment = '';
+      work.rawHeart = {};
+      work.heart = null;
+      work.cardiacContext = 'manual';
+      draft = {};
       render();
       notify('Copia restaurada');
     }
@@ -1375,12 +1392,12 @@ function hyrox() {
     await add('races', { raw, result });
     notify('Simulacro guardado');
     render();
-    calculate(raw);
   });
   reportControls(
     () => rows,
     () => reportData,
   );
+  if (last) calculate(last.raw);
 }
 function evolution() {
   const records = latest(),

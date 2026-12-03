@@ -2,6 +2,14 @@
 
 Corrección posterior: el test muestra FC media y pico registrados aunque falte una referencia máxima. La autorización voluntaria para usar el pico provisional se sitúa junto a los datos básicos y los mensajes explican los requisitos de porcentajes y Karvonen. La prescripción del test utiliza su propia referencia cardíaca, evitando arrastrar campos anteriores de Inicio; al volver, los campos de Inicio reflejan esa referencia. Se añade regresión del flujo pico/media sin referencia, consentimiento provisional, reposo y referencia explícita.
 
+## Revisión integral posterior
+
+Se amplía `check:lab` con recorridos completos de perfil, los once protocolos de campo, zonas personalizadas, ritmo por umbral/zona, exportación de series, ECOs/sRPE/descanso, HYROX, comparación de evaluaciones, copia/restauración y cronómetro con reloj simulado. Todos usan datos sintéticos y comprueban resultados y persistencia, además de abrir las pantallas.
+
+Incidencias corregidas: validación explícita de la fuente cardíaca en Perfil para evitar descartar silenciosamente la máxima; limpieza de referencias temporales al cambiar perfil o restaurar copia; inclusión de la sesión construida en los informes de series; exportación de HYROX inmediatamente después de guardar y tras recargar; rechazo de archivos de copia con registros incompletos o fechas inválidas. La impresión permite envolver las columnas y utiliza página apaisada; se comprueba que la tabla completa no desborde su contenedor en modo impresión.
+
+La suite Node pasa a 88 pruebas. La revisión de navegador mantiene 390/768/1440 px, ambos temas, copias, cuatro formatos deportivos, exportaciones y caché sin conexión. Esto aporta cobertura de los casos comprobados; no constituye una garantía de ausencia universal de errores ni certifica sonido o suspensión en cada dispositivo físico.
+
 La aplicación de `/performance-lab.html` utiliza el motor del ZIP facilitado por el propietario. El archivo original y su extracción permanecen fuera del repositorio. La página anterior se sustituye: existe una sola aplicación, sin iframe ni dependencia de Netlify.
 
 ## Comparación funcional

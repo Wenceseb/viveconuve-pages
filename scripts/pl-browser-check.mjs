@@ -282,6 +282,12 @@ try {
       await page.screenshot({ path: `${dir}/${width}-${theme}.png`, fullPage: true });
       if (width === 1440 && theme === 'light') {
         await page.emulateMedia({ media: 'print' });
+        assert.ok(
+          await page
+            .locator('#quick-results .table')
+            .evaluateAll((ns) => ns.every((n) => n.scrollWidth <= n.clientWidth + 1)),
+          'print must retain all prescription columns',
+        );
         assert.equal(await page.locator('#performance-app').isVisible(), true);
         await page.pdf({ path: dir + '/report.pdf', format: 'A4' });
         await page.emulateMedia({ media: 'screen' });

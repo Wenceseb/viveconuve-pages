@@ -58,7 +58,8 @@ export function renderSplits(view) {
     ]) +
     '</form><div id="session-result" aria-live="polite"></div>' +
     reportBtns;
-  let rows = [];
+  let rows = [],
+    sessionRows = [];
   function draw() {
     const r = formData(view.querySelector('#splits')),
       vam = activeVam(state, savedVam());
@@ -79,6 +80,7 @@ export function renderSplits(view) {
       }
     }
     rows = [];
+    sessionRows = [];
     if (!v) {
       view.querySelector('#pace-result').innerHTML = notice(
         'Introduce un valor válido. Los modos % VAM y VAM + segundos usan la VAM de trabajo de Inicio.',
@@ -124,6 +126,14 @@ export function renderSplits(view) {
       work = n * E.split(+b.distance, v),
       rest = (+b.reps - 1) * +b.sets * +b.rest + (+b.sets - 1) * +b.setRest,
       total = work + rest + (+b.warm + +b.cool) * 60;
+    sessionRows = [
+      ['Repeticiones', n],
+      ['Distancia de trabajo · m', n * +b.distance],
+      ['Tiempo de trabajo', E.clock(work)],
+      ['Recuperación', E.clock(rest)],
+      ['Duración total', E.clock(total)],
+      ['sRPE · UA', E.srpe(total / 60, b.effort)],
+    ];
     view.querySelector('#session-result').innerHTML = section(
       'Sesión calculada',
       table(
@@ -146,7 +156,7 @@ export function renderSplits(view) {
   }
   draw();
   reportControls(
-    () => rows,
-    () => ({ parciales: rows }),
+    () => [['Distancia · m', 'Tiempo'], ...rows, ...sessionRows],
+    () => ({ parciales: rows, sesion: sessionRows }),
   );
 }

@@ -159,6 +159,18 @@ test('original storage round trip, backup restoration and clean profile', async 
   assert.throws(() => store.parseBackup('{"schema":2}'), /incompatible/);
   assert.throws(() => store.parseBackup('{"__proto__":{}}'), /incompatible/);
 });
+test('corrupt backups cannot replace the archive with broken dates or incomplete activity/race records', () => {
+  const reject = (change) => {
+    const state = store.blank();
+    change(state);
+    assert.throws(() => store.parseBackup(JSON.stringify(state)), /incompatible/);
+  };
+  reject((s) => s.loads.push({ raw: { date: 'invalid' }, minutes: Array(8).fill(0) }));
+  reject((s) => s.loads.push({ raw: { date: '2026-02-31' }, minutes: Array(8).fill(0) }));
+  reject((s) => s.races.push({ result: { total: 100 } }));
+  reject((s) => s.activities.push({ name: 'invalid.csv', points: [] }));
+  reject((s) => (s.profile.kind = 'invalid'));
+});
 test('original offline guarantee is scoped to the Lab and caches all built dependencies', async () => {
   const handlers = new Map(),
     cached = new Map();

@@ -648,6 +648,31 @@
   max-width: 100%;
 }
 @media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+  .pl .table,
+  .pl .lab-table {
+    overflow: visible;
+  }
+  .pl table {
+    table-layout: fixed;
+    font-size: 9pt;
+  }
+  .pl td,
+  .pl th,
+  .pl #quick-results td,
+  .pl #quick-results th {
+    white-space: normal !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    overflow-wrap: anywhere;
+    padding: 4px;
+  }
+  .pl .card {
+    break-inside: auto;
+  }
   body > * {
     display: none !important;
   }

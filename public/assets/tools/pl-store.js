@@ -105,5 +105,39 @@ export function parseBackup(input) {
     throw new Error('Registros incompatibles.');
   if (data.extras.some((r) => !r.fields || !r.results || typeof r.date !== 'string'))
     throw Error('Herramientas incompatibles.');
+  const object = (v) => v && typeof v === 'object' && !Array.isArray(v);
+  const date = (v) =>
+    typeof v === 'string' &&
+    /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2})?$/.test(v) &&
+    Number.isFinite(Date.parse(v)) &&
+    new Date(v.slice(0, 10) + 'T12:00:00Z').toISOString().slice(0, 10) === v.slice(0, 10);
+  if (
+    data.tests.some(
+      (t) =>
+        !date(t.raw.date) ||
+        !object(t.result.recovery) ||
+        t.result.warnings.some((w) => typeof w !== 'string'),
+    ) ||
+    data.field.some((t) => !object(t.result) || !date(t.raw.date)) ||
+    data.loads.some((t) => !date(t.raw.date)) ||
+    data.races.some(
+      (t) => !object(t.raw) || !date(t.raw.date) || !Number.isFinite(t.result.total),
+    ) ||
+    data.zones.some((t) => typeof t.name !== 'string') ||
+    data.activities.some(
+      (t) =>
+        typeof t.name !== 'string' ||
+        !Array.isArray(t.laps) ||
+        !Array.isArray(t.notes) ||
+        t.points.some((p) => !object(p) || !Number.isFinite(p.t)),
+    ) ||
+    data.extras.some((t) => !object(t.fields) || !object(t.results) || !date(t.date))
+  )
+    throw Error('Registros incompatibles.');
+  if (
+    !['unknown', 'provisional', 'historical', 'lab'].includes(data.profile.kind) ||
+    !['light', 'dark'].includes(data.profile.theme)
+  )
+    throw Error('Perfil incompatible.');
   return data;
 }
