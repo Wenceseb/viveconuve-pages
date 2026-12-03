@@ -118,6 +118,7 @@ const featureNames = [
   'lab-race.js',
   'lab-view.js',
   'lab-main.js',
+  'lab-start.js',
   'lab-advanced.js',
   'lab-archive.js',
   'lab.css',

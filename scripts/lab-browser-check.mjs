@@ -62,7 +62,20 @@ try {
       quickAxe.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })),
       [],
     );
-    await page.selectOption('#lab-protocol', 'five');
+    await page.locator('#lab-start-pace').click();
+    assert.equal(
+      await page.locator('#lab-pace-value').evaluate((n) => n === document.activeElement),
+      true,
+    );
+    await page.fill('#lab-pace-value', '5:00');
+    assert.match(await page.locator('#lab-pace-result').textContent(), /12 km/);
+    await page.fill('#lab-pace-value', '');
+    await page.locator('#lab-start-five').click();
+    assert.equal(await page.locator('#lab-duration').inputValue(), '5:00');
+    assert.equal(
+      await page.locator('#lab-distance').evaluate((n) => n === document.activeElement),
+      true,
+    );
     await page.fill('#lab-distance', '1250');
     await page.fill('#lab-duration', '4:59');
     await page.locator('#lab-test-form button[type=submit]').click();
@@ -255,7 +268,7 @@ try {
     assert.ok(
       (await dataControls.evaluateAll((ns) => ns.map((n) => n.value))).every((v) => v === ''),
     );
-    await page.selectOption('#lab-protocol', 'known');
+    await page.locator('#lab-start-known').click();
     await page.fill('#lab-known', '15');
     await page.locator('#lab-test-form button[type=submit]').click();
     await page.locator('#lab-session-add-block').click();

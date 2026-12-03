@@ -1,3 +1,4 @@
+import { setupStart } from './lab-start.js';
 import { setupVdot } from './lab-vdot.js';
 import { setupCardioModels } from './lab-cardio-models.js';
 import { setupHyrox } from './lab-hyrox.js';
@@ -36,7 +37,7 @@ function invalidate() {
   state.working = null;
   state.session = null;
   $('metrics').textContent =
-    'Los datos de referencia han cambiado. Pulsa Establecer referencia para recalcular.';
+    'Los datos de referencia han cambiado. Pulsa Calcular mi referencia para recalcular.';
   updateAdjustment();
 }
 $('test-form').addEventListener('submit', (e) => {
@@ -294,3 +295,5 @@ changes.addEventListener('restore', () => {
   updatePaces();
   updateZones();
 });
+
+setupStart(state, changes);
