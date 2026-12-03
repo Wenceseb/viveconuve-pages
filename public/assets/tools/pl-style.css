@@ -647,6 +647,49 @@
 .pl input[type='file'] {
   max-width: 100%;
 }
+.pl #recovery-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100dvw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: clamp(16px, 4vw, 36px);
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow: auto;
+}
+.pl #recovery-dialog::backdrop {
+  background: #0009;
+}
+.pl .recovery-dialog-head {
+  position: sticky;
+  top: -16px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  background: var(--bg);
+}
+.pl #recovery-dialog .timer {
+  font-size: clamp(70px, 18vw, 140px);
+  line-height: 1.15;
+  display: block;
+  width: 100%;
+}
+.pl #recovery-dialog input,
+.pl #recovery-dialog select {
+  min-height: 54px;
+  font-size: 20px;
+}
+.pl #recovery-dialog .row button {
+  min-height: 52px;
+}
 @media print {
   @page {
     size: A4 landscape;
@@ -680,7 +723,8 @@
     display: block !important;
   }
   .pl .rail,
-  .pl .top {
+  .pl .top,
+  .pl #recovery-dialog {
     display: none !important;
   }
   .pl {

@@ -1,5 +1,7 @@
 import { dashboard, prescription } from './pl-dashboard.js';
 import { recoveryAudio } from './pl-audio.js';
+import { setupRecoveryView } from './pl-recovery-view.js';
+import { compareTests } from './pl-daily.js';
 import {
   activeVam,
   heartReference,
@@ -7,6 +9,7 @@ import {
   setTestWork,
   clearTestWork,
   work,
+  restoreReference,
 } from './pl-reference.js';
 import { renderSplits } from './pl-splits.js';
 import { extended } from './pl-extended.js';
@@ -289,6 +292,7 @@ function profile() {
       work.heart = null;
       work.cardiacContext = 'manual';
       draft = {};
+      restoreReference(state);
       render();
       notify('Copia restaurada');
     }
@@ -373,11 +377,12 @@ function vam() {
         ) +
         details(
           'Recuperación cardíaca',
-          '<div class="row"><output id="timer" class="timer">0:00</output>' +
+          action('recovery-expand', 'Recuperación a pantalla completa') +
+            '<div id="recovery-panel"><div class="row"><output id="timer" class="timer">0:00</output>' +
             action('sound-test', 'Probar sonido') +
             action('start', 'Iniciar y habilitar sonido') +
             action('stop', 'Detener') +
-            '</div><p id="audio-status" class="notice" role="status">Pulsa Probar sonido y comprueba que escuchas dos pitidos. Mantén esta página visible y revisa el volumen multimedia del móvil.</p><p id="checkpoint" class="muted" aria-live="polite">Mantén la pantalla activa para recibir avisos.</p>' +
+            '</div><p id="next-checkpoint" class="notice">Próximo aviso: 0:30</p><p id="audio-status" class="notice" role="status">Pulsa Probar sonido y comprueba que escuchas dos pitidos. Mantén esta página visible y revisa el volumen multimedia del móvil.</p><p id="checkpoint" class="muted" aria-live="polite">Mantén la pantalla activa para recibir avisos.</p>' +
             grid([
               ...E.checkpoints.map((t) => hr('hr' + t, t + ' s', r['hr' + t])),
               ...[150, 140, 130, 120].map((t) =>
@@ -390,7 +395,8 @@ function vam() {
                 r.recoveryType,
               ),
               field('position', 'Posición', r.position, 'text'),
-            ]),
+            ]) +
+            '</div>',
         ) +
         details(
           'Protocolo y seguridad',
@@ -402,6 +408,7 @@ function vam() {
     ) +
     '<div id="live-prescription" aria-live="polite"></div>';
   const current = $('#vam');
+  setupRecoveryView(current);
   const update = () => {
     try {
       const raw = formData(current),
@@ -506,12 +513,16 @@ function vam() {
     const start = performance.now();
     let index = 0;
     $('#timer').textContent = '0:00';
+    $('#next-checkpoint').textContent = 'Próximo aviso: 0:30';
     $('#checkpoint').textContent = 'Primer aviso a los 30 segundos.';
     timer = setInterval(() => {
       const s = Math.floor((performance.now() - start) / 1000);
       $('#timer').textContent = E.clock(Math.min(s, 300));
       let t;
       while (E.checkpoints[index] <= s) t = E.checkpoints[index++];
+      $('#next-checkpoint').textContent = E.checkpoints[index]
+        ? 'Próximo aviso: ' + E.clock(E.checkpoints[index])
+        : 'Recuperación completada: 5:00';
       if (t) {
         $('#checkpoint').textContent =
           'Registra la FC de ' + t + ' segundos' + (s > t ? ' · aviso retrasado' : '');
@@ -651,6 +662,18 @@ function report(id) {
   view.innerHTML =
     head('Informe del test', 'Evaluación', btn('Ver evolución', 'evolucion')) +
     section(
+      temporary ? 'Disponible durante esta sesión' : 'Guardado en este dispositivo',
+      notice(
+        temporary
+          ? 'El almacenamiento permanente no está disponible. Descarga una copia antes de cerrar.'
+          : 'Este test está en Evolución, dentro de este navegador y dispositivo. No se sincroniza con otros dispositivos.',
+      ) +
+        '<div class="actions">' +
+        btn('Ver mi historial', 'evolucion') +
+        action('report-backup', 'Descargar copia de mis datos') +
+        '</div>',
+    ) +
+    section(
       'Resultados',
       safeTable(['Indicador', 'Resultado'], rows) +
         x.warnings.map((w) => notice(esc(w))).join('') +
@@ -668,6 +691,9 @@ function report(id) {
         Object.entries(r).filter(([, v]) => v !== ''),
       ),
     );
+  on('#report-backup', 'click', () =>
+    download('viveconuve-copia.json', JSON.stringify(state, null, 2), 'application/json'),
+  );
   reportControls(
     () => [
       ['Indicador', 'Resultado'],
@@ -1602,21 +1628,49 @@ function evolution() {
       ['VO₂max indirecto', a.result.vo, b.result.vo],
       ['Peso · kg', E.num(a.raw.weight), E.num(b.raw.weight)],
     ];
+    const comparison = compareTests(a, b);
     const same =
       a.raw.surface &&
       a.raw.surface === b.raw.surface &&
       a.raw.sensor &&
       a.raw.sensor === b.raw.sensor;
-    const paceClose = Math.abs(a.result.pace - b.result.pace) <= 5;
-    if (paceClose)
-      rows.push(['FC media a ritmo similar · ppm', E.bpm(a.raw.mean), E.bpm(b.raw.mean)]);
+    rows.push([
+      comparison.paceClose ? 'FC media a ritmo similar · lpm' : 'FC media a distinto ritmo · lpm',
+      E.bpm(a.raw.mean),
+      E.bpm(b.raw.mean),
+    ]);
     $('#comparison').innerHTML =
+      (comparison.sameRecord
+        ? notice('Has seleccionado el mismo test. Elige dos registros distintos para comparar.')
+        : '') +
+      '<div class="grid metrics">' +
+      comparison.metrics
+        .map((m) =>
+          tile(
+            m.label,
+            (m.delta == null ? '—' : (m.delta > 0 ? '+' : '') + fmt(m.delta, 2)) + ' ' + m.unit,
+            m.pct == null
+              ? 'Sin datos suficientes'
+              : (m.pct > 0 ? '+' : '') + fmt(m.pct, 1) + ' % respecto al inicial',
+          ),
+        )
+        .join('') +
+      '</div>' +
       safeTable(
         ['Indicador', 'Inicial', 'Final', 'Cambio', 'Cambio %'],
         rows.map(([id, x, y]) => {
           const d = E.change(x, y);
           return [id, x, y, d?.delta, d?.pct];
         }),
+      ) +
+      safeTable(
+        ['Condición registrada', 'Inicial', 'Final', 'Comparabilidad'],
+        comparison.conditions.map((c) => [c.label, c.initial, c.final, c.status]),
+      ) +
+      notice(
+        comparison.recoveryComparable
+          ? 'Coinciden el tipo y la postura de recuperación registrados. El cambio observado no es una clasificación clínica.'
+          : 'La recuperación se muestra de forma descriptiva: faltan condiciones coincidentes de tipo o postura para una comparación equivalente.',
       ) +
       notice(
         'Cambios observados. ' +
@@ -1708,6 +1762,7 @@ function render() {
 }
 try {
   state = (await read()) ?? blank();
+  restoreReference(state);
   render();
   if (temporary)
     $('#offline').textContent = 'Sesión temporal · descarga una copia para conservarla';

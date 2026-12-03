@@ -175,6 +175,7 @@ try {
   await page.locator('[name=a]').selectOption(options[1]);
   await page.locator('[name=b]').selectOption(options[0]);
   assert.match(await page.locator('#comparison').innerText(), /VAM/);
+  assert.match(await page.locator('#comparison').innerText(), /Faltan datos/);
   await route('perfil');
   const promise = page.waitForEvent('download');
   await page.locator('#backup').click();
@@ -195,8 +196,20 @@ try {
   await page.getByText('Copia restaurada', { exact: true }).waitFor();
   await route('inicio');
   assert.match(await page.locator('#reference-summary').innerText(), /VAM original: 13,2/);
+  assert.match(await page.locator('#daily-summary').innerText(), /2026-01-08/);
+  await page.getByText('Ajustar VAM de entrenamiento', { exact: true }).click();
+  await fill('adjustment', 14);
+  await page.locator('#reference-save').click();
+  await page
+    .getByText('Referencia guardada en este dispositivo para próximas visitas.', { exact: true })
+    .waitFor();
+  await page.reload();
+  await page.locator('#quick').waitFor();
+  assert.match(await page.locator('#reference-summary').innerText(), /trabajo: 14/);
+  assert.match(await page.locator('#daily-summary').innerText(), /2026-01-08/);
   await route('vam');
   await page.getByText('Recuperación cardíaca', { exact: true }).click();
+  await page.locator('#recovery-expand').click();
   await page.locator('#sound-test').click();
   await page.locator('#audio-status').filter({ hasText: 'Audio activado' }).waitFor();
   await page.clock.install();
@@ -204,8 +217,10 @@ try {
   await page.getByText('Primer aviso a los 30 segundos.', { exact: true }).waitFor();
   await page.clock.fastForward(31000);
   assert.match(await page.locator('#checkpoint').innerText(), /30 segundos/);
+  assert.equal(await page.locator('#next-checkpoint').innerText(), 'Próximo aviso: 1:00');
   await page.locator('#stop').click();
   assert.equal(await page.locator('#checkpoint').innerText(), 'Cronómetro detenido.');
+  await page.locator('#recovery-close').click();
   assert.deepEqual(errors, []);
   const blockedContext = await browser.newContext();
   await blockedContext.addInitScript(() => {

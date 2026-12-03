@@ -129,6 +129,23 @@ try {
     assert.match(await page.locator('#live-vam').innerText(), /Reserva · lpm\s+120/);
     await page.locator('[name=usePeak]').uncheck();
     await page.getByText('Recuperación cardíaca', { exact: true }).click();
+    await page.locator('#recovery-expand').click();
+    await page.locator('#recovery-dialog[open]').waitFor();
+    await fill('hr30', '155');
+    assert.equal(await page.locator('#recovery-dialog [name=hr30]').inputValue(), '155');
+    const modalAxe = await new AxeBuilder({ page })
+      .include('#recovery-dialog')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+      .analyze();
+    assert.deepEqual(
+      modalAxe.violations.map((v) => v.id),
+      [],
+    );
+    assert.ok(
+      await page.locator('#recovery-dialog').evaluate((n) => n.scrollWidth <= n.clientWidth + 1),
+    );
+    await page.locator('#recovery-close').click();
+    assert.equal(await page.locator('[name=hr30]').inputValue(), '155');
     for (const [k, v] of Object.entries({
       date: '2026-01-01T10:00',
       distance: 1250,

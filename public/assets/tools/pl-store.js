@@ -58,6 +58,7 @@ export const blank = () => ({
   zones: [],
   activities: [],
   extras: [],
+  reference: null,
 });
 export function parseBackup(input) {
   if (typeof input !== 'string' || input.length > 64 * 1024 * 1024)
@@ -105,6 +106,18 @@ export function parseBackup(input) {
     throw new Error('Registros incompatibles.');
   if (data.extras.some((r) => !r.fields || !r.results || typeof r.date !== 'string'))
     throw Error('Herramientas incompatibles.');
+  if (data.reference != null) {
+    const r = data.reference;
+    if (
+      !Number.isFinite(r.original) ||
+      r.original <= 0 ||
+      r.original > 45 ||
+      typeof r.adjustment !== 'string' ||
+      !['speed', 'minsec', 'percent'].includes(r.adjustMode) ||
+      (r.testId != null && typeof r.testId !== 'string')
+    )
+      throw Error('Referencia de trabajo incompatible.');
+  }
   const object = (v) => v && typeof v === 'object' && !Array.isArray(v);
   const date = (v) =>
     typeof v === 'string' &&

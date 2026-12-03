@@ -1,24 +1,19 @@
 import * as E from './pl-engine.js';
-import { rangeText } from './pl-zones.js';
-import {
-  work,
-  setManual,
-  activeVam,
-  heartReference,
-  populationEstimates,
-  prescriptionRows,
-} from './pl-reference.js';
+import { work, setManual, activeVam, heartReference, prescriptionRows } from './pl-reference.js';
 import {
   state,
   savedVam,
   lastVam,
+  latest,
+  persist,
+  notify,
+  download,
   head,
   section,
   grid,
   field,
   select,
   notice,
-  table,
   btn,
   fmt,
   esc,
@@ -27,124 +22,10 @@ import {
   reportBtns,
   reportControls,
 } from './pl-app.js';
-const source =
-  'https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2018.01320/full';
+import { temporary } from './pl-store.js';
 const pace = (v) => E.clock(E.pace(v));
-export function prescription() {
-  const v = activeVam(state, savedVam()),
-    h = heartReference(state);
-  if (!v) return notice('Introduce una VAM válida para ver tus referencias al instante.');
-  const thresholds = populationEstimates(v, h);
-  return (
-    '<div class="grid section threshold-cards">' +
-    thresholds
-      .map(
-        (t) =>
-          '<article class="card metric"><small>' +
-          t.id +
-          ' · punto medio orientativo</small><strong>' +
-          pace(t.central) +
-          ' <small>min/km</small></strong><small>' +
-          rangeText(t.speed, pace, true) +
-          ' min/km</small><small>FC estimada: ' +
-          rangeText(t.heartRange, (n) => fmt(n, 0)) +
-          ' lpm</small></article>',
-      )
-      .join('') +
-    '</div>' +
-    section(
-      'VT1, MLSS y VT2 · estimaciones',
-      table(
-        [
-          'Referencia',
-          '% VAM',
-          'km/h',
-          'Ritmo min/km',
-          'Punto medio min/km',
-          '% FCmáx · lpm',
-          '% reserva · lpm',
-          'Borg 6–20',
-        ],
-        thresholds.map((t) => [
-          t.id,
-          t.lo + '–' + t.hi,
-          rangeText(t.speed, (n) => fmt(n, 2)),
-          rangeText(t.speed, pace, true),
-          pace(t.central),
-          t.hr.join('–') + ' % · ' + rangeText(t.heartRange, (n) => fmt(n, 0)),
-          t.res.join('–') + ' % · ' + rangeText(t.reserveRange, (n) => fmt(n, 0)),
-          t.borg,
-        ]),
-      ),
-    ) +
-    notice(
-      'Son intervalos de confianza del 95 % de medias poblacionales, no intervalos de predicción individual ni umbrales medidos. El punto medio es orientativo. La reserva de VT2 (81–98 %) reproduce la tabla publicada. La FC se calcula por su porcentaje propio, no a partir del ritmo.',
-    ) +
-    '<p><a href="' +
-    source +
-    '" target="_blank" rel="noopener">Cerezuela-Espejo et al., 2018 · tablas 3 y 4</a>. 22 corredores y triatletas varones entrenados, prueba incremental en cinta; transferencia limitada al test de campo.</p>' +
-    section(
-      'Prescripción integrada · ' +
-        (work.model === 'pallares' ? 'Pallarés y Morán-Navarro' : 'Cerezuela-Espejo'),
-      table(
-        [
-          'Zona',
-          '% VAM',
-          'km/h',
-          'min/km',
-          '% FCmáx',
-          'FC · lpm',
-          '% reserva',
-          'Reserva · lpm',
-          'Borg 6–20',
-          'Referencia fisiológica',
-          'Método',
-          'Lactato · mmol/L',
-        ],
-        prescriptionRows(work.model, v, h),
-      ),
-    ) +
-    notice(
-      'Los huecos y límites abiertos se conservan. Pallarés incluye R0–R6; Cerezuela llega a R3+. No se inventan frecuencias cardíacas para zonas supramáximas ni RPE no publicados. Para intervalos cortos prioriza velocidad, técnica y recuperación; la FC responde con retraso.',
-    ) +
-    '<p><a href="https://activitysport.wordpress.com/wp-content/uploads/2012/11/resistencia_2012_jsportshealthres_gpallares_metod_ento_resist.pdf" target="_blank" rel="noopener">Pallarés y Morán-Navarro, 2012 · tablas 1 y 2</a></p>' +
-    section(
-      'Qué significa cada referencia',
-      thresholds
-        .map(
-          (t) =>
-            '<details><summary>' +
-            t.id +
-            '</summary><p>' +
-            esc(t.meaning) +
-            '</p><p>' +
-            esc(t.use) +
-            '</p></details>',
-        )
-        .join(''),
-    ) +
-    (state.field.some((t) => ['lab', 'lactate'].includes(t.type))
-      ? section(
-          'Tus mediciones declaradas · conservan prioridad',
-          table(
-            ['Fecha', 'Indicador', 'km/h', 'FC · lpm', 'Método'],
-            state.field
-              .filter((t) => ['lab', 'lactate'].includes(t.type))
-              .map((t) => [
-                esc(t.raw.date),
-                esc(t.result.metric),
-                fmt(t.result.speed, 2),
-                fmt(t.result.heart, 0),
-                esc(t.raw.method),
-              ]),
-          ),
-        ) +
-        notice(
-          'Las referencias poblacionales no sustituyen estos resultados ni modifican sus registros. Usa los valores medidos para personalizar tu planificación.',
-        )
-      : '')
-  );
-}
+export { prescription } from './pl-prescription.js';
+import { prescription } from './pl-prescription.js';
 export function dashboard(view) {
   if (work.cardiacContext === 'test' && work.heart)
     work.rawHeart = {
@@ -154,7 +35,7 @@ export function dashboard(view) {
     };
   view.innerHTML =
     head('Calcula tus ritmos al instante', 'Sin guardar un test') +
-    '<p>Introduce tu VAM o registra un test de cinco minutos. Ajusta la referencia de entrenamiento sin modificar el resultado original.</p>' +
+    '<p>Introduce tu VAM o registra un test de cinco minutos. Ajusta la referencia de entrenamiento sin modificar el resultado original.</p><div id="daily-summary" aria-live="polite"></div>' +
     '<form id="quick" class="card">' +
     grid([
       select(
@@ -207,7 +88,7 @@ export function dashboard(view) {
         work.model,
       ),
     ]) +
-    '</form><div id="reference-summary" aria-live="polite"></div><div id="quick-results"></div><div class="actions">' +
+    '</form><div id="reference-summary" aria-live="polite"></div><div class="actions section"><button id="reference-save" type="button">Guardar referencia para próximas visitas</button><button id="daily-backup" type="button">Descargar copia de mis datos</button></div><div id="quick-results"></div><div class="actions">' +
     btn('Registrar test de 5 min', 'vam') +
     btn('VAM + segundos y series', 'ritmos') +
     btn('Zonas personalizadas', 'zonas') +
@@ -235,6 +116,36 @@ export function dashboard(view) {
     const base = work.source === 'manual' ? work.original : (work.original ?? savedVam());
     const vo =
       work.vo ?? (!work.source && lastVam()?.result.vam === base ? lastVam()?.result.vo : null);
+    const recent = latest()[0];
+    view.querySelector('#daily-summary').innerHTML = section(
+      'Tu punto de partida',
+      recent
+        ? '<div class="grid"><div><small>Último test guardado</small><p><strong>' +
+            esc(recent.raw.date.replace('T', ' ')) +
+            '</strong></p><p>' +
+            (recent.result.vam
+              ? 'VAM estimada: ' + fmt(recent.result.vam, 2) + ' km/h'
+              : 'Velocidad media: ' + fmt(recent.result.speed, 2) + ' km/h') +
+            '</p></div><div><small>VAM de trabajo actual</small><p><strong>' +
+            fmt(v, 2) +
+            ' km/h · ' +
+            (v ? pace(v) : '—') +
+            ' min/km</strong></p><p>' +
+            (state.reference
+              ? 'Tienes una referencia guardada para próximas visitas.'
+              : 'Puedes guardar tu referencia actual sin modificar el test.') +
+            '</p></div></div><div class="actions">' +
+            btn('Abrir último test', 'informe/' + esc(recent.id)) +
+            btn('Consultar mis zonas', 'zonas') +
+            btn('Ver historial', 'evolucion') +
+            '</div>'
+        : notice(
+            'Todavía no hay tests guardados. Puedes calcular directamente con tu VAM o registrar tu primera evaluación.',
+          ) +
+            '<p>VAM de trabajo actual: <strong>' +
+            fmt(v, 2) +
+            ' km/h</strong></p>',
+    );
     view.querySelector('#reference-summary').innerHTML =
       notice(
         'VAM original: ' +
@@ -289,6 +200,30 @@ export function dashboard(view) {
   on('#quick', 'input', update);
   on('#quick', 'change', update);
   draw();
+  on('#reference-save', 'click', async () => {
+    const original = work.source === 'manual' ? work.original : (work.original ?? savedVam()),
+      v = activeVam(state, savedVam());
+    if (!v || !original) throw Error('Introduce una VAM válida antes de guardar tu referencia.');
+    const test = lastVam();
+    await persist((s) => ({
+      ...s,
+      reference: {
+        original,
+        adjustment: work.adjustment,
+        adjustMode: work.adjustMode,
+        testId: work.source !== 'manual' && test?.result.vam === original ? test.id : null,
+      },
+    }));
+    draw();
+    notify(
+      temporary
+        ? 'Referencia disponible solo en esta sesión. Descarga una copia.'
+        : 'Referencia guardada en este dispositivo para próximas visitas.',
+    );
+  });
+  on('#daily-backup', 'click', () =>
+    download('viveconuve-copia.json', JSON.stringify(state, null, 2), 'application/json'),
+  );
   reportControls(
     () => [
       ['VAM original', work.original ?? savedVam()],

@@ -46,6 +46,18 @@ export function setManual(mode, value) {
   work.vo = null;
   return work.original;
 }
+export function restoreReference(state) {
+  const r = state.reference;
+  if (!r || !E.positive(r.original) || r.original > 45) return;
+  setManual('speed', String(r.original));
+  work.adjustment = r.adjustment;
+  work.adjustMode = r.adjustMode;
+  const test = state.tests.find((t) => t.id === r.testId && t.result.vam === r.original);
+  if (test) {
+    work.source = 'five';
+    work.vo = test.result.vo;
+  }
+}
 export function activeVam(state, fallback = null) {
   const original =
     work.source === 'manual'
