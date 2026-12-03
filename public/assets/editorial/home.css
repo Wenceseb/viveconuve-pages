@@ -1,0 +1,59 @@
+.v2 {
+  .lab-feature {
+    background: var(--soft);
+    border-bottom: 1px solid var(--line);
+    padding-block: clamp(36px, 5vw, 72px);
+  }
+  .lab-feature-inner {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(28px, 6vw, 88px);
+    align-items: start;
+  }
+  .lab-feature-name {
+    color: var(--green);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .lab-feature h2 {
+    color: var(--green);
+    font-size: clamp(40px, 4.6vw, 64px);
+  }
+  .lab-feature-intro {
+    max-width: 46ch;
+    margin-block: 20px 24px;
+  }
+  .lab-feature-access {
+    font-size: 0.875rem;
+    margin-top: 14px;
+    max-width: 46ch;
+  }
+  .lab-feature-uses {
+    border-left: 3px solid var(--green);
+    padding-left: clamp(20px, 3vw, 36px);
+  }
+  .lab-feature-uses h3 {
+    font-size: clamp(28px, 3vw, 38px);
+    margin-bottom: 16px;
+  }
+  .lab-feature-uses ul {
+    padding-left: 20px;
+    margin-block: 20px;
+  }
+  .lab-feature-uses li + li {
+    margin-top: 12px;
+  }
+  .lab-feature-limit {
+    font-size: 0.875rem;
+  }
+  @media (max-width: 740px) {
+    .lab-feature-inner {
+      grid-template-columns: 1fr;
+    }
+    .lab-feature .button {
+      width: 100%;
+      white-space: normal;
+      text-align: center;
+    }
+  }
+}

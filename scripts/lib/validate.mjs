@@ -121,6 +121,7 @@ export async function validateSite(output) {
       attr(node, 'class')?.includes('station-library'),
     );
     const isSection = [
+      '/index.html',
       '/articulos.html',
       '/sobre-mi.html',
       '/desde-instagram.html',

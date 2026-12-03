@@ -1,4 +1,24 @@
 /* Editorial sections share the approved type and palette, with route-only CSS. */
+.resource-lab {
+  margin-block: 0 3rem;
+}
+.resource-lab h2 {
+  margin-top: 0.6rem;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  line-height: 1.08;
+}
+.resource-lab p {
+  max-width: 70ch;
+}
+.resource-lab .resource-lab-name {
+  font-weight: 700;
+}
+.resource-lab .resource-lab-note {
+  font-size: 0.9rem;
+}
+.resource-other-title {
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
 .story-gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

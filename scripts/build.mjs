@@ -148,6 +148,10 @@ const libraryCss = await read('public/assets/library/library.css');
 const libraryCssUrl = `/assets/library/library.${hash(libraryCss)}.css`;
 await writeFile(join(output, libraryCssUrl), libraryCss);
 await rm(join(output, 'assets/library/library.css'));
+const homeCss = await read('public/assets/editorial/home.css');
+const homeCssUrl = `/assets/editorial/home.${hash(homeCss)}.css`;
+await writeFile(join(output, homeCssUrl), homeCss);
+await rm(join(output, 'assets/editorial/home.css'));
 const sectionsCss = await read('public/assets/editorial/sections.css');
 const sectionsCssUrl = `/assets/editorial/sections.${hash(sectionsCss)}.css`;
 await writeFile(join(output, sectionsCssUrl), sectionsCss);
@@ -218,30 +222,32 @@ for (const page of pages) {
     cssUrl,
     jsUrl,
     toolsScript:
-      page.permalink === '/performance-lab.html'
-        ? `<link rel="stylesheet" href="${featureUrls['lab.css']}"><script type="module" src="${featureUrls['lab-main.js']}"></script>`
-        : page.layout.includes('station-library')
-          ? `<link rel="stylesheet" href="${libraryCssUrl}">${page.permalink === '/estaciones-hyrox.html' ? `<script defer src="${raceSheetUrl}"></script>` : ''}`
-          : page.permalink === '/competiciones.html'
-            ? `<link rel="stylesheet" href="${sectionsCssUrl}"><script defer src="${featureUrls['agenda.js']}"></script>`
-            : [
-                  '/laboratorio.html',
-                  '/hyrox-despues-de-los-50.html',
-                  '/articulos.html',
-                  '/sobre-mi.html',
-                  '/desde-instagram.html',
-                  '/valhalla-box-mucho-mas-que-entrenar.html',
-                  '/atlhonx-cordoba-caliphate-2026.html',
-                  '/10k-santa-fe-2026.html',
-                  '/entrenar.html',
-                  '/recuperar-y-vivir.html',
-                ].includes(page.permalink)
-              ? `<link rel="stylesheet" href="${sectionsCssUrl}">`
-              : page.permalink === '/recursos.html'
-                ? `<link rel="stylesheet" href="${sectionsCssUrl}"><script defer src="${toolsUrl}"></script>`
-                : ['/planificador-hyrox.html', '/mi-progreso.html'].includes(page.permalink)
-                  ? `<link rel="stylesheet" href="${featureUrls['workshop.css']}"><script type="module" src="${featureUrls[page.permalink === '/planificador-hyrox.html' ? 'planner.js' : 'progress.js']}"></script>`
-                  : '',
+      page.permalink === '/index.html'
+        ? `<link rel="stylesheet" href="${homeCssUrl}">`
+        : page.permalink === '/performance-lab.html'
+          ? `<link rel="stylesheet" href="${featureUrls['lab.css']}"><script type="module" src="${featureUrls['lab-main.js']}"></script>`
+          : page.layout.includes('station-library')
+            ? `<link rel="stylesheet" href="${libraryCssUrl}">${page.permalink === '/estaciones-hyrox.html' ? `<script defer src="${raceSheetUrl}"></script>` : ''}`
+            : page.permalink === '/competiciones.html'
+              ? `<link rel="stylesheet" href="${sectionsCssUrl}"><script defer src="${featureUrls['agenda.js']}"></script>`
+              : [
+                    '/laboratorio.html',
+                    '/hyrox-despues-de-los-50.html',
+                    '/articulos.html',
+                    '/sobre-mi.html',
+                    '/desde-instagram.html',
+                    '/valhalla-box-mucho-mas-que-entrenar.html',
+                    '/atlhonx-cordoba-caliphate-2026.html',
+                    '/10k-santa-fe-2026.html',
+                    '/entrenar.html',
+                    '/recuperar-y-vivir.html',
+                  ].includes(page.permalink)
+                ? `<link rel="stylesheet" href="${sectionsCssUrl}">`
+                : page.permalink === '/recursos.html'
+                  ? `<link rel="stylesheet" href="${sectionsCssUrl}"><script defer src="${toolsUrl}"></script>`
+                  : ['/planificador-hyrox.html', '/mi-progreso.html'].includes(page.permalink)
+                    ? `<link rel="stylesheet" href="${featureUrls['workshop.css']}"><script type="module" src="${featureUrls[page.permalink === '/planificador-hyrox.html' ? 'planner.js' : 'progress.js']}"></script>`
+                    : '',
     header: render(partials.header, { navigation }),
     footer: render(partials.footer, { year: new Date().getUTCFullYear() }),
     cookies: partials.cookies,
