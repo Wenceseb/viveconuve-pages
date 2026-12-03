@@ -91,6 +91,7 @@ await writeFile(join(output, toolsUrl), toolsJs);
 // Version the complete module family together, including transitive imports.
 // A change in model/local must invalidate the entry points too.
 const featureNames = [
+  'pl-audio.js',
   'pl-app.js',
   'pl-engine.js',
   'pl-zones.js',

@@ -1,4 +1,5 @@
 import { dashboard, prescription } from './pl-dashboard.js';
+import { recoveryAudio } from './pl-audio.js';
 import {
   activeVam,
   heartReference,
@@ -373,9 +374,10 @@ function vam() {
         details(
           'Recuperación cardíaca',
           '<div class="row"><output id="timer" class="timer">0:00</output>' +
+            action('sound-test', 'Probar sonido') +
             action('start', 'Iniciar y habilitar sonido') +
             action('stop', 'Detener') +
-            '</div><p id="checkpoint" class="muted" aria-live="polite">Mantén la pantalla activa para recibir avisos.</p>' +
+            '</div><p id="audio-status" class="notice" role="status">Pulsa Probar sonido y comprueba que escuchas dos pitidos. Mantén esta página visible y revisa el volumen multimedia del móvil.</p><p id="checkpoint" class="muted" aria-live="polite">Mantén la pantalla activa para recibir avisos.</p>' +
             grid([
               ...E.checkpoints.map((t) => hr('hr' + t, t + ' s', r['hr' + t])),
               ...[150, 140, 130, 120].map((t) =>
@@ -470,16 +472,37 @@ function vam() {
       activityId: draft.activityId ?? null,
     });
     draft = {};
-    notify('Evaluación guardada');
+    notify(
+      temporary
+        ? 'Evaluación guardada solo durante esta sesión. Descarga una copia.'
+        : 'Evaluación guardada en este navegador. Puedes encontrarla en Evolución.',
+    );
     go('informe/' + id);
   });
-  on('#start', 'click', () => {
-    stopTimer();
-    const Context = window.AudioContext || window.webkitAudioContext;
-    if (Context) {
-      audio ??= new Context();
-      audio.resume().catch(() => {});
+  const soundStatus = $('#audio-status');
+  let activation = 0;
+  const sound = async () => {
+    try {
+      audio ??= recoveryAudio();
+      await audio.play();
+      soundStatus.textContent =
+        'Audio activado: se han emitido dos pitidos. Si no los oyes, revisa el volumen multimedia, el modo silencio y la salida Bluetooth del móvil.';
+    } catch (error) {
+      soundStatus.textContent =
+        'Sin aviso sonoro: ' +
+        error.message +
+        ' El cronómetro y los avisos visuales siguen disponibles.';
     }
+  };
+  on('#sound-test', 'click', sound);
+  on('#start', 'click', async (event) => {
+    stopTimer();
+    const request = ++activation;
+    const button = event.currentTarget;
+    button.disabled = true;
+    await sound();
+    button.disabled = false;
+    if ($('#vam') !== current || request !== activation) return;
     const start = performance.now();
     let index = 0;
     $('#timer').textContent = '0:00';
@@ -492,21 +515,13 @@ function vam() {
       if (t) {
         $('#checkpoint').textContent =
           'Registra la FC de ' + t + ' segundos' + (s > t ? ' · aviso retrasado' : '');
-        if (audio?.state === 'running') {
-          const osc = audio.createOscillator(),
-            gain = audio.createGain();
-          osc.connect(gain);
-          gain.connect(audio.destination);
-          osc.frequency.value = 740;
-          gain.gain.value = 0.13;
-          osc.start();
-          osc.stop(audio.currentTime + 0.22);
-        }
+        sound();
       }
       if (s >= 300) stopTimer();
     }, 125);
   });
   on('#stop', 'click', () => {
+    activation++;
     stopTimer();
     $('#checkpoint').textContent = 'Cronómetro detenido.';
   });

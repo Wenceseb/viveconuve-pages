@@ -4,6 +4,8 @@ Corrección posterior: el test muestra FC media y pico registrados aunque falte 
 
 ## Revisión integral posterior
 
+Audio móvil: activación explícita desde el toque del usuario, comprobación del estado tras `resume()`, dos pulsos de confirmación y prueba independiente del cronómetro. Los errores y el bloqueo de activación se muestran sin detener los avisos visuales; la espera está limitada a tres segundos. Pruebas del generador de audio y del cronómetro con audio bloqueado añadidas. Técnica acorde con las [recomendaciones de Web Audio de MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices). La escucha física en el teléfono del usuario requiere su confirmación. El aviso al guardar ahora indica expresamente que los tests se conservan en Evolución dentro de ese navegador y ofrece descarga para las sesiones temporales.
+
 Se amplía `check:lab` con recorridos completos de perfil, los once protocolos de campo, zonas personalizadas, ritmo por umbral/zona, exportación de series, ECOs/sRPE/descanso, HYROX, comparación de evaluaciones, copia/restauración y cronómetro con reloj simulado. Todos usan datos sintéticos y comprueban resultados y persistencia, además de abrir las pantallas.
 
 Incidencias corregidas: validación explícita de la fuente cardíaca en Perfil para evitar descartar silenciosamente la máxima; limpieza de referencias temporales al cambiar perfil o restaurar copia; inclusión de la sesión construida en los informes de series; exportación de HYROX inmediatamente después de guardar y tras recargar; rechazo de archivos de copia con registros incompletos o fechas inválidas. La impresión permite envolver las columnas y utiliza página apaisada; se comprueba que la tabla completa no desborde su contenedor en modo impresión.

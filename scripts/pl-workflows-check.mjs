@@ -197,13 +197,38 @@ try {
   assert.match(await page.locator('#reference-summary').innerText(), /VAM original: 13,2/);
   await route('vam');
   await page.getByText('Recuperación cardíaca', { exact: true }).click();
+  await page.locator('#sound-test').click();
+  await page.locator('#audio-status').filter({ hasText: 'Audio activado' }).waitFor();
   await page.clock.install();
   await page.locator('#start').click();
+  await page.getByText('Primer aviso a los 30 segundos.', { exact: true }).waitFor();
   await page.clock.fastForward(31000);
   assert.match(await page.locator('#checkpoint').innerText(), /30 segundos/);
   await page.locator('#stop').click();
   assert.equal(await page.locator('#checkpoint').innerText(), 'Cronómetro detenido.');
   assert.deepEqual(errors, []);
+  const blockedContext = await browser.newContext();
+  await blockedContext.addInitScript(() => {
+    window.AudioContext = class {
+      constructor() {
+        this.state = 'suspended';
+      }
+      resume() {
+        return Promise.reject(Error('Audio bloqueado para la prueba'));
+      }
+    };
+  });
+  const blockedPage = await blockedContext.newPage();
+  await blockedPage.goto(origin + '/performance-lab.html#vam');
+  await blockedPage.getByText('Recuperación cardíaca', { exact: true }).click();
+  await blockedPage.locator('#sound-test').click();
+  await blockedPage.locator('#audio-status').filter({ hasText: 'Sin aviso sonoro' }).waitFor();
+  await blockedPage.clock.install();
+  await blockedPage.locator('#start').click();
+  await blockedPage.getByText('Primer aviso a los 30 segundos.', { exact: true }).waitFor();
+  await blockedPage.clock.fastForward(31000);
+  assert.match(await blockedPage.locator('#checkpoint').innerText(), /30 segundos/);
+  await blockedContext.close();
   await mkdir('.cache/performance-lab-audit', { recursive: true });
   await writeFile(
     '.cache/performance-lab-audit/results.json',
