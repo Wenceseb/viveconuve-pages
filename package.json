@@ -17,6 +17,7 @@
     "check:runtime": "node scripts/check-runtime.mjs",
     "check:browser": "node scripts/browser-check.mjs",
     "check:hybrid": "node scripts/hybrid-browser-check.mjs",
+    "check:lab": "node scripts/lab-browser-check.mjs",
     "prebuild": "npm run check:runtime",
     "check:agenda": "node scripts/agenda-browser-check.mjs",
     "check:guide": "node scripts/guide-browser-check.mjs",

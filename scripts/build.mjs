@@ -97,6 +97,30 @@ const featureNames = [
   'progress-print.js',
   'agenda.js',
   'workshop.css',
+  'lab-core.js',
+  'lab-report-view.js',
+  'lab-exports.js',
+  'lab-backup.js',
+  'lab-extra-models.js',
+  'lab-vdot.js',
+  'lab-cardio-models.js',
+  'lab-hyrox.js',
+  'lab-performance-models.js',
+  'lab-resistance.js',
+  'lab-models.js',
+  'lab-session.js',
+  'lab-session-ui.js',
+  'lab-editor.js',
+  'lab-report.js',
+  'lab-history.js',
+  'lab-history-model.js',
+  'lab-physiology.js',
+  'lab-race.js',
+  'lab-view.js',
+  'lab-main.js',
+  'lab-advanced.js',
+  'lab-archive.js',
+  'lab.css',
 ];
 const featureSources = await Promise.all(
   featureNames.map((name) => read(`public/assets/tools/${name}`)),
@@ -193,28 +217,31 @@ for (const page of pages) {
     socialImageAlt: socialMeta.alt,
     cssUrl,
     jsUrl,
-    toolsScript: page.layout.includes('station-library')
-      ? `<link rel="stylesheet" href="${libraryCssUrl}">${page.permalink === '/estaciones-hyrox.html' ? `<script defer src="${raceSheetUrl}"></script>` : ''}`
-      : page.permalink === '/competiciones.html'
-        ? `<link rel="stylesheet" href="${sectionsCssUrl}"><script defer src="${featureUrls['agenda.js']}"></script>`
-        : [
-              '/laboratorio.html',
-              '/hyrox-despues-de-los-50.html',
-              '/articulos.html',
-              '/sobre-mi.html',
-              '/desde-instagram.html',
-              '/valhalla-box-mucho-mas-que-entrenar.html',
-              '/atlhonx-cordoba-caliphate-2026.html',
-              '/10k-santa-fe-2026.html',
-              '/entrenar.html',
-              '/recuperar-y-vivir.html',
-            ].includes(page.permalink)
-          ? `<link rel="stylesheet" href="${sectionsCssUrl}">`
-          : page.permalink === '/recursos.html'
-            ? `<link rel="stylesheet" href="${sectionsCssUrl}"><script defer src="${toolsUrl}"></script>`
-            : ['/planificador-hyrox.html', '/mi-progreso.html'].includes(page.permalink)
-              ? `<link rel="stylesheet" href="${featureUrls['workshop.css']}"><script type="module" src="${featureUrls[page.permalink === '/planificador-hyrox.html' ? 'planner.js' : 'progress.js']}"></script>`
-              : '',
+    toolsScript:
+      page.permalink === '/performance-lab.html'
+        ? `<link rel="stylesheet" href="${featureUrls['lab.css']}"><script type="module" src="${featureUrls['lab-main.js']}"></script>`
+        : page.layout.includes('station-library')
+          ? `<link rel="stylesheet" href="${libraryCssUrl}">${page.permalink === '/estaciones-hyrox.html' ? `<script defer src="${raceSheetUrl}"></script>` : ''}`
+          : page.permalink === '/competiciones.html'
+            ? `<link rel="stylesheet" href="${sectionsCssUrl}"><script defer src="${featureUrls['agenda.js']}"></script>`
+            : [
+                  '/laboratorio.html',
+                  '/hyrox-despues-de-los-50.html',
+                  '/articulos.html',
+                  '/sobre-mi.html',
+                  '/desde-instagram.html',
+                  '/valhalla-box-mucho-mas-que-entrenar.html',
+                  '/atlhonx-cordoba-caliphate-2026.html',
+                  '/10k-santa-fe-2026.html',
+                  '/entrenar.html',
+                  '/recuperar-y-vivir.html',
+                ].includes(page.permalink)
+              ? `<link rel="stylesheet" href="${sectionsCssUrl}">`
+              : page.permalink === '/recursos.html'
+                ? `<link rel="stylesheet" href="${sectionsCssUrl}"><script defer src="${toolsUrl}"></script>`
+                : ['/planificador-hyrox.html', '/mi-progreso.html'].includes(page.permalink)
+                  ? `<link rel="stylesheet" href="${featureUrls['workshop.css']}"><script type="module" src="${featureUrls[page.permalink === '/planificador-hyrox.html' ? 'planner.js' : 'progress.js']}"></script>`
+                  : '',
     header: render(partials.header, { navigation }),
     footer: render(partials.footer, { year: new Date().getUTCFullYear() }),
     cookies: partials.cookies,

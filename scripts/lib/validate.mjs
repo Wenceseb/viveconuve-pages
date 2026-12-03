@@ -112,7 +112,11 @@ export async function validateSite(output) {
   if (sharedCss.length !== 1) errors.push('Expected one shared CSS bundle');
   for (const [page, { document }] of documents) {
     const styles = nodes(document, 'link').filter((node) => attr(node, 'rel') === 'stylesheet');
-    const isTool = ['/planificador-hyrox.html', '/mi-progreso.html'].includes(page);
+    const isTool = [
+      '/planificador-hyrox.html',
+      '/mi-progreso.html',
+      '/performance-lab.html',
+    ].includes(page);
     const isLibrary = nodes(document, 'body').some((node) =>
       attr(node, 'class')?.includes('station-library'),
     );
