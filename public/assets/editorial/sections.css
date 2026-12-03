@@ -1,4 +1,17 @@
 /* Editorial sections share the approved type and palette, with route-only CSS. */
+.plan-sled-photo {
+  max-width: 560px;
+  margin: 2rem auto;
+}
+.plan-sled-photo img {
+  width: 100%;
+  height: auto;
+}
+.plan-sled-photo figcaption {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin-top: 0.75rem;
+}
 .resource-lab {
   margin-block: 0 3rem;
 }

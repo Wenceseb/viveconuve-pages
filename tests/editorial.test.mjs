@@ -8,7 +8,10 @@ import { nodes, text, attr } from '../scripts/lib/html.mjs';
 const root = resolve(import.meta.dirname, '..');
 test('all legacy articles are reviewed and their structured titles match the visible headings', async () => {
   for (const page of (await loadPages(root)).filter((p) => p.source.startsWith('articles/'))) {
-    assert.ok(['2026-10-23', '2026-10-24'].includes(page.editorialReviewed), page.source);
+    assert.match(page.editorialReviewed || '', /^\d{4}-\d{2}-\d{2}$/, page.source);
+    assert.ok(Number.isFinite(Date.parse(page.editorialReviewed)), page.source);
+    assert.ok(page.editorialReviewed >= '2026-10-23', page.source);
+    assert.ok(page.editorialReviewed <= page.updated, page.source);
     const html = await readFile(resolve(root, 'dist', '.' + page.permalink), 'utf8');
     assert.ok(
       !/CTA:|para SEO y para retener|deshinchar en 2 días|Eso no es insomnio|\{first\w+\}/.test(

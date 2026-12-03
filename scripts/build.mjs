@@ -232,6 +232,7 @@ for (const page of pages) {
               ? `<link rel="stylesheet" href="${sectionsCssUrl}"><script defer src="${featureUrls['agenda.js']}"></script>`
               : [
                     '/laboratorio.html',
+                    '/mi-semana-tipo-viveconuve.html',
                     '/hyrox-despues-de-los-50.html',
                     '/articulos.html',
                     '/sobre-mi.html',
