@@ -146,6 +146,12 @@ export function prescription() {
   );
 }
 export function dashboard(view) {
+  if (work.cardiacContext === 'test' && work.heart)
+    work.rawHeart = {
+      refmax: work.heart.reference ?? '',
+      refkind: work.heart.state,
+      rest: work.heart.rest ?? '',
+    };
   view.innerHTML =
     head('Calcula tus ritmos al instante', 'Sin guardar un test') +
     '<p>Introduce tu VAM o registra un test de cinco minutos. Ajusta la referencia de entrenamiento sin modificar el resultado original.</p>' +
@@ -276,6 +282,7 @@ export function dashboard(view) {
     work.adjustMode = r.adjustMode;
     work.adjustment = r.adjustment;
     work.rawHeart = r;
+    if (['refmax', 'refkind', 'rest'].includes(event.target.name)) work.cardiacContext = 'manual';
     work.model = r.model;
     draw();
   };

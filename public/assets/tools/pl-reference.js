@@ -13,6 +13,7 @@ export const work = {
   adjustment: '',
   adjustMode: 'speed',
   rawHeart: {},
+  cardiacContext: 'manual',
 };
 export function timeValue(value) {
   if (typeof value !== 'string' || !value.trim()) return null;
@@ -80,10 +81,11 @@ export function cardiacProfile(raw = {}, profile = {}) {
     : profile;
 }
 export function setTestWork(raw, result) {
+  work.cardiacContext = 'test';
   work.heart = {
     reference: result.reference,
     state: result.state,
-    rest: E.bpm(raw.rest),
+    rest: E.bpm(raw.rest) ?? (result.reserve != null ? result.reference - result.reserve : null),
     reserve: result.reserve,
   };
   if (!result.vam) {
@@ -105,6 +107,7 @@ export function clearTestWork() {
   }
 }
 export function heartReference(state) {
+  if (work.cardiacContext === 'test' && work.heart) return { ...work.heart };
   const p = cardiacProfile(work.rawHeart, state?.profile || {});
   const ranks = { lab: 3, historical: 2, provisional: 1, unknown: 0 };
   const candidates = [

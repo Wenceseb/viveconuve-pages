@@ -305,8 +305,14 @@ function vam() {
         grid([
           field('date', 'Fecha y hora', r.date, 'datetime-local', 'required'),
           field('distance', 'Distancia · m', r.distance, 'number', 'required min="0.1"'),
-          field('duration', 'Duración exacta · s', r.duration, 'number', 'required min="0.1"'),
-          hr('peak', 'FC pico', r.peak),
+          field(
+            'duration',
+            'Duración exacta · s',
+            r.duration,
+            'number',
+            'required min="0.1" placeholder="5 minutos = 300 segundos"',
+          ),
+          hr('peak', 'FC máxima alcanzada (pico)', r.peak),
           hr('end', 'FC al finalizar', r.end),
           hr('mean', 'FC media', r.mean),
           hr('lastMinute', 'FC media último minuto', r.lastMinute),
@@ -314,6 +320,12 @@ function vam() {
           select('refkind', 'Origen FC de referencia', stateLabels, r.refkind ?? 'unknown'),
           hr('rest', 'FC en reposo', r.rest),
         ]) +
+        check(
+          'usePeak',
+          'Usar la FC máxima alcanzada como referencia provisional si no dispongo de una máxima válida.',
+          r.usePeak,
+        ) +
+        '<p class="muted">La FC media y el pico registrados se muestran directamente. Para porcentajes y zonas necesitas una FC máxima de referencia o autorizar arriba el uso provisional del pico. Para Karvonen, añade también la FC en reposo.</p>' +
         check(
           'protocol',
           'Confirmo un esfuerzo máximo de cinco minutos en recorrido llano y medido.',
@@ -339,13 +351,7 @@ function vam() {
               'number',
               'min="0.1"',
             ),
-          ]) +
-            space('notes', 'Observaciones y sensaciones', r.notes) +
-            check(
-              'usePeak',
-              'Usar el pico como referencia provisional si falta una FC máxima válida.',
-              r.usePeak,
-            ),
+          ]) + space('notes', 'Observaciones y sensaciones', r.notes),
         ) +
         details(
           'Recuperación cardíaca',
@@ -382,7 +388,11 @@ function vam() {
       const raw = formData(current),
         x = E.evaluate(raw, cardiacProfile(raw, p));
       setTestWork(raw, x);
-      $('#live-prescription').innerHTML = prescription();
+      $('#live-prescription').innerHTML = x.vam
+        ? prescription()
+        : notice(
+            'Para las zonas de ritmo del test se necesitan exactamente 300 segundos y confirmar el protocolo máximo. Los datos cardíacos registrados se muestran arriba.',
+          );
       $('#live-vam').textContent =
         (x.vam ? 'VAM estimada' : 'Velocidad media') +
         ' · ' +
@@ -394,6 +404,9 @@ function vam() {
         table(
           ['Indicador cardíaco', 'Resultado'],
           [
+            ['FC media registrada · lpm', fmt(E.bpm(raw.mean), 0)],
+            ['FC máxima alcanzada · lpm', fmt(E.bpm(raw.peak), 0)],
+            ['FC al finalizar · lpm', fmt(E.bpm(raw.end), 0)],
             ['FC máxima de referencia · lpm', fmt(x.reference, 0)],
             ['FC media · % máxima', fmt(x.meanPct)],
             ['FC pico · % máxima', fmt(x.peakPct)],
@@ -404,12 +417,24 @@ function vam() {
               fmt(x.recovery[t]?.delta, 0) + ' / ' + fmt(x.recovery[t]?.percent),
             ]),
           ],
-        ) + x.warnings.map((w) => notice(esc(w))).join('');
+        ) +
+        (!x.reference
+          ? notice(
+              E.bpm(raw.peak)
+                ? 'Has indicado un pico del test, pero aún no una FC máxima de referencia. Introduce una máxima de referencia o marca «Usar la FC máxima alcanzada como referencia provisional» para calcular porcentajes y zonas.'
+                : 'Para calcular porcentajes y zonas cardíacas, introduce una FC máxima de referencia o un pico del test y autoriza su uso provisional.',
+            )
+          : !x.reserve
+            ? notice(
+                'La FC de referencia ya permite calcular porcentajes y zonas por FC máxima. Para calcular la reserva y Karvonen, introduce una FC en reposo válida e inferior a la máxima.',
+              )
+            : '') +
+        x.warnings.map((w) => notice(esc(w))).join('');
     } catch {
       clearTestWork();
       $('#live-prescription').innerHTML = '';
       $('#live-vam').textContent =
-        'Introduce distancia y duración válidas para calcular velocidad y ritmo.';
+        'Introduce distancia y duración válidas para calcular. Para cinco minutos, escribe 300 en «Duración exacta · s». No hace falta guardar ni rellenar la fecha para ver los resultados.';
     }
   };
   update();

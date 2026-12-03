@@ -113,6 +113,21 @@ try {
     await page.locator('#csv').click();
     assert.match((await download).suggestedFilename(), /\.csv$/);
     await route('vam');
+    for (const [k, v] of Object.entries({ distance: 1250, duration: 300, peak: 180, mean: 160 }))
+      await fill(k, v);
+    await page.locator('[name=protocol]').check();
+    assert.match(await page.locator('#live-vam').innerText(), /FC media registrada · lpm\s+160/);
+    assert.match(await page.locator('#live-vam').innerText(), /aún no una FC máxima de referencia/);
+    assert.equal(await page.locator('[name=usePeak]').isVisible(), true);
+    await page.locator('[name=usePeak]').check();
+    assert.match(
+      await page.locator('#live-vam').innerText(),
+      /FC máxima de referencia · lpm\s+180/,
+    );
+    assert.match(await page.locator('#live-prescription').innerText(), /FC estimada: 139–146 lpm/);
+    await fill('rest', 60);
+    assert.match(await page.locator('#live-vam').innerText(), /Reserva · lpm\s+120/);
+    await page.locator('[name=usePeak]').uncheck();
     await page.getByText('Recuperación cardíaca', { exact: true }).click();
     for (const [k, v] of Object.entries({
       date: '2026-01-01T10:00',

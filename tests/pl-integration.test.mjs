@@ -66,6 +66,7 @@ test('population thresholds, FC and reserve have independent original percentage
   assert.equal(populationEstimates(15)[0].heartRange, null);
 });
 test('measured laboratory reference retains priority; mean FC never sets max', () => {
+  work.cardiacContext = 'manual';
   work.rawHeart = { refmax: '170', refkind: 'provisional', rest: '50' };
   work.heart = null;
   const p = { kind: 'lab', max: '190', rest: '50' };
@@ -91,6 +92,25 @@ test('measured laboratory reference retains priority; mean FC never sets max', (
   near(r.peakPct, (180 / 190) * 100);
   assert.equal(r.recovery[60].delta, 35);
   near(r.recovery[300].percent, (75 / 175) * 100);
+});
+test('live field test uses its own cardiac inputs and explicit peak consent, not stale dashboard data', () => {
+  work.rawHeart = { refmax: '190', refkind: 'historical', rest: '50' };
+  const raw = { distance: 1250, duration: 300, protocol: 'on', peak: 180, mean: 160, rest: 60 };
+  setTestWork(raw, E.evaluate(raw));
+  assert.equal(heartReference({ profile: {}, tests: [] }).reference, null);
+  const provisional = { ...raw, usePeak: 'on' };
+  const x = E.evaluate(provisional);
+  setTestWork(provisional, x);
+  const h = heartReference({ profile: {}, tests: [] });
+  assert.equal(h.reference, 180);
+  assert.equal(h.reserve, 120);
+  assert.equal(h.rest, 60);
+  near(x.meanPct, (160 / 180) * 100);
+  const reference = { ...raw, refmax: 185, refkind: 'historical' };
+  setTestWork(reference, E.evaluate(reference, cardiacProfile(reference, {})));
+  assert.equal(heartReference({ profile: {}, tests: [] }).reference, 185);
+  work.cardiacContext = 'manual';
+  assert.equal(heartReference({ profile: {}, tests: [] }).reference, 190);
 });
 const data = new Map();
 globalThis.indexedDB = {

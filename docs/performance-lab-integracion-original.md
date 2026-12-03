@@ -1,5 +1,7 @@
 # Performance Lab: integración del original · 3 de diciembre de 2026
 
+Corrección posterior: el test muestra FC media y pico registrados aunque falte una referencia máxima. La autorización voluntaria para usar el pico provisional se sitúa junto a los datos básicos y los mensajes explican los requisitos de porcentajes y Karvonen. La prescripción del test utiliza su propia referencia cardíaca, evitando arrastrar campos anteriores de Inicio; al volver, los campos de Inicio reflejan esa referencia. Se añade regresión del flujo pico/media sin referencia, consentimiento provisional, reposo y referencia explícita.
+
 La aplicación de `/performance-lab.html` utiliza el motor del ZIP facilitado por el propietario. El archivo original y su extracción permanecen fuera del repositorio. La página anterior se sustituye: existe una sola aplicación, sin iframe ni dependencia de Netlify.
 
 ## Comparación funcional
